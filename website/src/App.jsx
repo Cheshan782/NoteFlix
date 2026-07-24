@@ -2,10 +2,11 @@ import { useEffect } from 'react'
 
 // Change this one value when your Chrome Web Store / direct download link is ready.
 const DOWNLOAD_URL = 'https://chromewebstore.google.com/'
-const logo = '/images/Noteflix.png'
+const image = (name) => `${import.meta.env.BASE_URL}images/${name}`
+const logo = image('Noteflix.png')
 // Put your second product screenshot in public/images, then update this path if needed.
-const youtubeWorkspace = '/images/panel.png'
-const notesWorkspace = '/images/all-notes.png'
+const youtubeWorkspace = image('panel.png')
+const notesWorkspace = image('all-notes.png')
 
 function DownloadButton({ inverse = false }) {
   return <a className={`download ${inverse ? 'download--inverse' : ''}`} href={DOWNLOAD_URL} target="_blank" rel="noreferrer">
