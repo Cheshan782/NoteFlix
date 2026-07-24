@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>NoteFlix</title>
+    <link rel="stylesheet" href="popup.css" />
+  </head>
+  <body>
+    <header class="pop-header">
+      <div class="pop-brand">
+        <span class="pop-logo">N</span>
+        <div>
+          <h1>NoteFlix</h1>
+          <p class="pop-sub">Your timestamped library</p>
+        </div>
+      </div>
+    </header>
+    <div class="pop-search-wrap">
+      <input type="search" id="search" placeholder="Search videos & notes…" autocomplete="off" />
+    </div>
+    <main id="list" class="pop-list"></main>
+    <footer class="pop-footer">
+      <button type="button" id="export-all" class="pop-link">Export all (JSON)</button>
+    </footer>
+    <script src="../lib/time.js"></script>
+    <script src="../lib/storage.js"></script>
+    <script src="popup.js"></script>
+  </body>
+</html>

@@ -1,0 +1,326 @@
+#noteflix-panel-root {
+  --nf-bg: #0f0f0f;
+  --nf-border: rgba(255, 255, 255, 0.1);
+  --nf-accent: #8752bd;
+  --nf-accent-soft: rgba(229, 45, 80, 0.25);
+  --nf-text: #f1f1f1;
+  --nf-muted: #aaa;
+  --nf-radius: 12px;
+  --nf-font: "Roboto", "Arial", sans-serif;
+  --nf-row-gap: 6px;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 0 16px;
+  font-family: var(--nf-font);
+  color: var(--nf-text);
+  box-sizing: border-box;
+}
+
+#noteflix-panel-root[data-floating="true"] {
+  position: fixed;
+  z-index: 2147483646;
+  top: 76px;
+  right: 16px;
+  width: min(420px, calc(100vw - 32px));
+  max-height: calc(100vh - 92px);
+  overflow-y: auto;
+}
+
+#noteflix-panel-root * {
+  box-sizing: border-box;
+}
+
+#noteflix-panel-root .nf-shell {
+  display: flex;
+  flex-direction: column;
+  background: var(--nf-bg);
+  border: 1px solid var(--nf-border);
+  border-radius: var(--nf-radius);
+  overflow: visible;
+  min-height: 200px;
+  height: auto;
+  box-shadow: 0 4px 24px rgba(0, 0, 0, 0.35);
+}
+
+#noteflix-panel-root .nf-shell[data-collapsed="true"] .nf-body {
+  display: none;
+}
+
+#noteflix-panel-root .nf-shell[data-collapsed="true"] {
+  height: auto !important;
+  min-height: 0;
+}
+
+#noteflix-panel-root .nf-header {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 12px;
+  border-bottom: 1px solid var(--nf-border);
+  background: linear-gradient(135deg, rgba(192, 45, 229, 0.12), transparent 55%);
+  flex-shrink: 0;
+}
+
+#noteflix-panel-root .nf-brand {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  border: none;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+
+#noteflix-panel-root .nf-logo {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  background: linear-gradient(145deg, #ff4df9, var(--nf-accent));
+  display: grid;
+  place-items: center;
+  font-weight: 800;
+  font-size: 14px;
+}
+
+#noteflix-panel-root .nf-title {
+  font-weight: 700;
+  font-size: 14px;
+}
+
+#noteflix-panel-root .nf-header-meta {
+  margin-left: auto;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+  color: var(--nf-muted);
+}
+
+#noteflix-panel-root .nf-header-actions {
+  display: flex;
+  gap: 4px;
+  align-items: center;
+}
+
+#noteflix-panel-root .nf-btn {
+  border: 1px solid var(--nf-border);
+  background: rgba(255, 255, 255, 0.05);
+  color: var(--nf-text);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 11px;
+  padding: 5px 8px;
+}
+
+#noteflix-panel-root .nf-btn:hover {
+  background: rgba(255, 255, 255, 0.1);
+  border-color: rgba(255, 0, 255, 0.637);
+}
+
+#noteflix-panel-root .nf-btn-icon {
+  width: 30px;
+  padding: 4px;
+  font-size: 15px;
+}
+
+#noteflix-panel-root .nf-stamp {
+  color: #cb6dfe;
+}
+
+#noteflix-panel-root .nf-body {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 auto;
+  padding: 10px 12px 12px;
+}
+
+#noteflix-panel-root .nf-video-label {
+  margin: 0 0 8px;
+  font-size: 11px;
+  color: var(--nf-muted);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  flex-shrink: 0;
+}
+
+#noteflix-panel-root .nf-lines-scroll {
+  flex: 0 1 auto;
+  overflow: visible;
+  border-radius: 8px;
+  border: 1px solid var(--nf-border);
+  background: rgba(0, 0, 0, 0.35);
+  padding: 8px;
+}
+
+@media (max-width: 520px) {
+  #noteflix-panel-root {
+    max-width: none;
+  }
+
+  #noteflix-panel-root[data-floating="true"] {
+    top: auto;
+    right: 8px;
+    bottom: 12px;
+    width: calc(100vw - 16px);
+    max-height: min(62dvh, 520px);
+    margin: 0;
+  }
+
+  #noteflix-panel-root .nf-header {
+    gap: 6px;
+    padding: 9px 10px;
+  }
+
+  #noteflix-panel-root .nf-header-actions {
+    gap: 3px;
+  }
+
+  #noteflix-panel-root .nf-btn {
+    padding: 5px 6px;
+  }
+
+  #noteflix-panel-root .nf-body {
+    padding: 8px 10px 10px;
+  }
+}
+
+@media (max-width: 370px) {
+  #noteflix-panel-root .nf-header-meta,
+  #noteflix-panel-root .nf-export {
+    display: none;
+  }
+
+  #noteflix-panel-root .nf-row {
+    grid-template-columns: 38px minmax(0, 1fr);
+    gap: 5px;
+  }
+}
+
+#noteflix-panel-root .nf-lines {
+  display: flex;
+  flex-direction: column;
+  gap: var(--nf-row-gap);
+}
+
+#noteflix-panel-root .nf-row {
+  display: grid;
+  grid-template-columns: 44px 1fr;
+  gap: 8px;
+  align-items: start;
+}
+
+#noteflix-panel-root .nf-ts {
+  margin: 0;
+  padding: 2px 0;
+  min-height: 22px;
+  line-height: 1.35;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+  border: none;
+  background: transparent;
+  color: #ea8fff;
+  cursor: pointer;
+  text-align: left;
+  border-radius: 4px;
+}
+
+#noteflix-panel-root .nf-ts:hover {
+  background: var(--nf-accent-soft);
+  color: #fff;
+}
+
+#noteflix-panel-root .nf-ts-empty {
+  color: #555;
+  cursor: default;
+}
+
+#noteflix-panel-root .nf-ts-empty:hover {
+  background: transparent;
+  color: #555;
+}
+
+#noteflix-panel-root .nf-ts-flash {
+  animation: nf-pulse 0.6s ease;
+}
+
+@keyframes nf-pulse {
+  0% {
+    background: var(--nf-accent);
+    color: #fff;
+  }
+  100% {
+    background: transparent;
+    color: #e208f6;
+  }
+}
+
+#noteflix-panel-root .nf-line-field {
+  width: 100%;
+  margin: 0;
+  padding: 2px 0;
+  min-height: 22px;
+  line-height: 1.35;
+  font-size: 13px;
+  resize: none;
+  border: none;
+  outline: none;
+  background: transparent;
+  color: var(--nf-text);
+  font-family: inherit;
+  overflow: hidden;
+}
+
+#noteflix-panel-root .nf-line-field::placeholder {
+  color: #666;
+}
+
+#noteflix-panel-root .nf-hint {
+  margin: 8px 0 0;
+  font-size: 10px;
+  color: #666;
+  flex-shrink: 0;
+}
+
+#noteflix-panel-root .nf-hint kbd {
+  padding: 1px 4px;
+  border-radius: 4px;
+  background: rgba(255, 255, 255, 0.06);
+  border: 1px solid var(--nf-border);
+  font-size: 9px;
+}
+
+#noteflix-panel-root .nf-shell {
+  position: relative;
+}
+
+#noteflix-panel-root .nf-toast {
+  position: absolute;
+  left: 50%;
+  bottom: 10px;
+  transform: translateX(-50%) translateY(8px);
+  opacity: 0;
+  pointer-events: none;
+  background: #272727;
+  border: 1px solid var(--nf-border);
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 11px;
+  z-index: 2;
+}
+
+#noteflix-panel-root .nf-toast-show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+html:not([dark]) #noteflix-panel-root {
+  --nf-bg: #fff;
+  --nf-border: rgba(0, 0, 0, 0.1);
+  --nf-text: #0f0f0f;
+  --nf-muted: #606060;
+}
+
+html:not([dark]) #noteflix-panel-root .nf-lines-scroll {
+  background: rgba(0, 0, 0, 0.04);
+}
