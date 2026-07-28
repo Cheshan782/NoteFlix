@@ -1,7 +1,7 @@
 import { useEffect } from 'react'
 
 // Change this one value when your Chrome Web Store / direct download link is ready.
-const DOWNLOAD_URL = 'https://chromewebstore.google.com/'
+const DOWNLOAD_URL = 'https://chromewebstore.google.com/detail/jofjkajchleffpaieoemelamfapddnbk?utm_source=item-share-cb'
 const image = (name) => `${import.meta.env.BASE_URL}images/${name}`
 const logo = image('Noteflix.png')
 // Put your second product screenshot in public/images, then update this path if needed.

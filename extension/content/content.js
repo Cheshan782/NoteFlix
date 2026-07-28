@@ -67,8 +67,7 @@
     return { title, channel, thumbnail };
   }
 
-  function emptyRecord(videoId) {
-    const meta = scrapeMeta();
+  function emptyRecord(videoId, meta = scrapeMeta()) {
     return {
       videoId,
       title: meta.title,
@@ -81,14 +80,18 @@
 
   function scheduleSave() {
     clearTimeout(state.saveTimer);
+    const record = state.record;
+    const videoId = state.videoId;
     state.saveTimer = setTimeout(() => {
-      if (!state.record) return;
+      // YouTube navigation is asynchronous. Never let a delayed save from a
+      // previous video overwrite the metadata for the video now on screen.
+      if (!record || state.record !== record || state.videoId !== videoId) return;
       const meta = scrapeMeta();
-      state.record.title = meta.title;
-      state.record.channel = meta.channel;
-      state.record.thumbnail = meta.thumbnail;
-      state.record.updatedAt = Date.now();
-      nfSaveVideo(state.record).catch((error) => {
+      record.title = meta.title;
+      record.channel = meta.channel;
+      record.thumbnail = meta.thumbnail;
+      record.updatedAt = Date.now();
+      nfSaveVideo(record).catch((error) => {
         showStorageFailure(error, "saved");
       });
     }, 350);
@@ -419,18 +422,43 @@
     toast(`Notes could not be ${action}`);
   }
 
-  async function loadVideo(videoId) {
+  function wait(ms) {
+    return new Promise((resolve) => setTimeout(resolve, ms));
+  }
+
+  async function waitForCurrentMetadata(videoId, previousTitle) {
+    let meta = scrapeMeta();
+    // On single-page YouTube navigation, the URL changes before the heading.
+    // Prefer a title that differs from the previous watch page, while retaining
+    // a short fallback for the rare case two videos have the same title.
+    for (let attempt = 0; attempt < 12; attempt += 1) {
+      if (getVideoIdFromUrl() !== videoId) return null;
+      meta = scrapeMeta();
+      if (meta.title && (meta.title !== previousTitle || attempt >= 3)) return meta;
+      await wait(150);
+    }
+    return meta;
+  }
+
+  async function loadVideo(videoId, navigationId) {
+    const previousTitle = state.record?.title || "";
     state.videoId = videoId;
     let record = await nfGetVideo(videoId);
+    if (navigationId !== navigationEpoch || getVideoIdFromUrl() !== videoId) return;
+
+    const meta = await waitForCurrentMetadata(videoId, previousTitle);
+    if (!meta || navigationId !== navigationEpoch || getVideoIdFromUrl() !== videoId) return;
+
     if (!record || !record.lines?.length) {
-      record = emptyRecord(videoId);
-      await nfSaveVideo(record);
+      record = emptyRecord(videoId, meta);
     } else {
-      const meta = scrapeMeta();
       record.title = meta.title;
       record.channel = meta.channel;
       record.thumbnail = meta.thumbnail;
+      await nfSaveVideo(record);
     }
+    if (navigationId !== navigationEpoch || getVideoIdFromUrl() !== videoId) return;
+
     state.record = record;
     state.activeLineIndex = 0;
 
@@ -463,6 +491,7 @@
   }
 
   let lastId = null;
+  let navigationEpoch = 0;
 
   async function onNavigate() {
     const id = getVideoIdFromUrl();
@@ -473,9 +502,11 @@
       return;
     }
     lastId = id;
+    const navigationId = ++navigationEpoch;
+    clearTimeout(state.saveTimer);
     mount();
     try {
-      await loadVideo(id);
+      await loadVideo(id, navigationId);
     } catch (error) {
       showStorageFailure(error, "loaded");
     }

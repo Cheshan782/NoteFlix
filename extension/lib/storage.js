@@ -65,14 +65,20 @@ function nfSaveVideo(record) {
 function nfUpdateIndex(record) {
   const noteCount = (record.lines || []).filter((l) => l.text.trim()).length;
   return nfGetIndex().then((index) => {
-    index[record.videoId] = {
-      videoId: record.videoId,
-      title: record.title,
-      channel: record.channel,
-      thumbnail: record.thumbnail,
-      updatedAt: Date.now(),
-      noteCount,
-    };
+    // A video belongs in the library only after the user has written a note.
+    // This also cleans up the empty records created by earlier versions.
+    if (!noteCount) {
+      delete index[record.videoId];
+    } else {
+      index[record.videoId] = {
+        videoId: record.videoId,
+        title: record.title,
+        channel: record.channel,
+        thumbnail: record.thumbnail,
+        updatedAt: record.updatedAt || Date.now(),
+        noteCount,
+      };
+    }
     return nfStorageSet({ [NF_INDEX_KEY]: index });
   });
 }
@@ -88,7 +94,9 @@ function nfDeleteVideo(videoId) {
 
 function nfListVideos() {
   return nfGetIndex().then((index) =>
-    Object.values(index).sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
+    Object.values(index)
+      .filter((video) => (video.noteCount || 0) > 0)
+      .sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0))
   );
 }
 
@@ -98,7 +106,7 @@ function nfSearchNotes(query) {
 
   return nfGetIndex().then(async (index) => {
     const results = [];
-    const ids = Object.keys(index);
+    const ids = Object.keys(index).filter((id) => (index[id].noteCount || 0) > 0);
     for (const id of ids) {
       const video = await nfGetVideo(id);
       if (!video) continue;
